@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>4 Bulan Kita 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;700&family=Patrick+Hand&family=Playfair+Display:ital,wght@0,700;1,400&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f5ede0;
+  --paper2: #fdf6ec;
+  --grid: #e8d8c4;
+  --ink: #3d2e22;
+  --rust: #c4593a;
+  --rust-soft: #e8a896;
+  --sage: #7a9e7e;
+  --sage-soft: #c8dbc9;
+  --sand: #d4b896;
+  --tape-yellow: rgba(240,210,140,0.75);
+  --tape-pink: rgba(230,180,170,0.65);
+  --tape-blue: rgba(170,200,220,0.65);
+  --shadow: rgba(61,46,34,0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: #2a1f16;
+  background-image: radial-gradient(circle at 30% 50%, #3a2a1e, #1a1008);
+  font-family: 'Patrick Hand', cursive;
+  color: var(--ink);
+  overflow: auto;
+}
+
+/* ===== STAGE ===== */
+.stage {
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+
+/* ===== SPIRAL BINDING ===== */
+.book-wrap {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.spiral {
+  width: 28px;
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  padding: 20px 0;
+  flex-shrink: 0;
+}
+
+.spiral-ring {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 3.5px solid #888;
+  background: radial-gradient(circle at 35% 35%, #ccc, #666);
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.4), 0 1px 2px rgba(0,0,0,0.3);
+  flex-shrink: 0;
+}
+
+/* ===== BOOK ===== */
+.book {
+  position: relative;
+  width: min(88vw, 460px);
+  height: min(85vh, 640px);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow:
+    6px 0 0 #c8a882,
+    0 20px 60px rgba(0,0,0,0.55),
+    0 2px 8px rgba(0,0,0,0.3);
+  overflow: hidden;
+  perspective: 2000px;
+}
+
+.page {
+  position: absolute; inset: 0;
+  background: var(--paper);
+  border-radius: 4px 12px 12px 4px;
+  overflow: hidden;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform;
+  /* default: stacked, hidden behind current */
+  transform: rotateY(0deg);
+  z-index: 1;
+  transition: none; /* JS controls animation */
+}
+
+/* Graph paper texture */
+.page::before {
+  content: "";
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Page flip shadow overlay (applied via JS) */
+.page-shadow {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  border-radius: 4px 12px 12px 4px;
+  transition: opacity 0.1s ease;
+}
+
+.page.is-past     { z-index: 1; transform: rotateY(-180deg); visibility: hidden; }
+.page.is-current  { z-index: 5; transform: rotateY(0deg);   visibility: visible; }
+.page.is-next     { z-index: 2; transform: rotateY(0deg);   visibility: hidden; }
+.page.is-next-1   { z-index: 4; transform: rotateY(0deg);   visibility: visible; }
+.page.is-flipping { z-index: 6;                             visibility: visible; }
+
+/* ===== TAPE ===== */
+.tape {
+  position: absolute;
+  height: 24px;
+  background: var(--tape-yellow);
+  border: 1px solid rgba(200,160,80,0.3);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.tape::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent, transparent 4px, rgba(200,160,80,0.15) 4px, rgba(200,160,80,0.15) 5px);
+}
+
+/* ===== POLAROID ===== */
+.polaroid {
+  background: #fff;
+  padding: 10px 10px 32px;
+  box-shadow: 0 6px 20px var(--shadow), 0 1px 3px rgba(0,0,0,0.1);
+  position: relative;
+  display: inline-block;
+}
+.polaroid-img {
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  background: #e8ddd0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem;
+  color: #a08070;
+  text-align: center;
+  line-height: 1.4;
+  font-family: 'Patrick Hand', cursive;
+}
+.polaroid-img img {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.polaroid-caption {
+  position: absolute; bottom: 6px; left: 0; right: 0;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 0.95rem;
+  color: #6a5040;
+}
+
+/* ===== STICKER ELEMENTS ===== */
+.sticker {
+  position: absolute;
+  font-size: 1.4rem;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+}
+
+.stamp {
+  position: absolute;
+  border: 6px solid transparent;
+  padding: 4px;
+  background-clip: padding-box;
+  font-size: 0.65rem;
+  font-family: 'Patrick Hand', cursive;
+  text-align: center;
+}
+.stamp-inner {
+  border: 2px solid currentColor;
+  padding: 5px 8px;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* Cutout letters for title */
+.cutout-title {
+  display: flex; flex-wrap: wrap; gap: 3px; align-items: flex-end;
+  margin: 8px 0;
+}
+.cutout-letter {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1.1rem;
+  border-radius: 3px;
+  line-height: 1;
+}
+
+/* Torn paper edges */
+.torn-paper {
+  position: absolute;
+  background: var(--paper2);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+}
+
+/* ===== PAGE CONTENT ===== */
+.page-content {
+  position: absolute; inset: 0;
+  padding: 22px 24px 22px 24px;
+  z-index: 2;
+}
+
+/* ===== COVER PAGE ===== */
+.cover-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse at 70% 20%, #e8c4b0 0%, transparent 50%),
+    radial-gradient(ellipse at 20% 80%, #c8d4c0 0%, transparent 45%),
+    var(--paper);
+}
+
+.cover-title-block {
+  margin-top: 20px;
+}
+.cover-eyebrow {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--rust);
+  opacity: 0.8;
+}
+
+/* Collage photo grid */
+.photo-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.photo-collage-3 {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 8px;
+}
+.photo-collage-3 .pol-main {
+  grid-row: 1 / 3;
+}
+
+/* ===== MONTH BADGE ===== */
+.month-tag {
+  display: inline-block;
+  background: var(--rust);
+  color: #fff;
+  font-family: 'Caveat', cursive;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 3px 14px;
+  border-radius: 20px;
+  transform: rotate(-2deg);
+  box-shadow: 0 2px 6px rgba(196,89,58,0.3);
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+/* ===== STICKY NOTES ===== */
+.sticky-note {
+  padding: 12px 11px;
+  font-family: 'Caveat', cursive;
+  font-size: 1.1rem;
+  line-height: 1.3;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15), inset 0 -2px 0 rgba(0,0,0,0.05);
+}
+
+/* ===== DIVIDER ===== */
+.doodle-divider {
+  text-align: center;
+  color: var(--sand);
+  font-size: 1rem;
+  margin: 6px 0;
+  letter-spacing: 4px;
+  opacity: 0.8;
+}
+
+/* ===== LETTER PAGE ===== */
+.letter-text {
+  font-family: 'Caveat', cursive;
+  font-size: 1.25rem;
+  line-height: 1.65;
+  color: var(--ink);
+  overflow-y: auto;
+  max-height: 320px;
+}
+
+/* ===== QUIZ ===== */
+.quiz-opt {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 0.95rem;
+  text-align: left;
+  padding: 9px 14px;
+  border: 2px solid var(--rust-soft);
+  background: #fff9f5;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .2s ease;
+  margin-bottom: 7px;
+  width: 100%;
+}
+.quiz-opt:hover { border-color: var(--rust); background: #fdf2ee; }
+.quiz-opt.correct { background: #eaf3e0; border-color: var(--sage); }
+.quiz-opt.wrong { background: #f9e8e4; border-color: var(--rust); }
+.quiz-feedback {
+  font-family: 'Caveat', cursive;
+  font-size: 1.2rem;
+  color: var(--rust);
+  margin-top: 8px;
+  min-height: 1.6em;
+}
+
+
+
+/* ===== CONFETTI ===== */
+.confetti-piece {
+  position: absolute;
+  animation: fall linear infinite;
+}
+@keyframes fall {
+  from { transform: translateY(-30px) rotate(0deg); }
+  to { transform: translateY(700px) rotate(540deg); }
+}
+
+/* ===== NAV ===== */
+.nav {
+  position: absolute;
+  bottom: -52px; left: 0; right: 0;
+  display: flex; justify-content: center; align-items: center; gap: 16px;
+  z-index: 10;
+}
+.nav button {
+  font-family: 'Patrick Hand', cursive;
+  font-size: 0.95rem;
+  background: #fff6ee;
+  border: 2px solid var(--rust);
+  color: var(--rust);
+  padding: 7px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  box-shadow: 0 3px 8px var(--shadow);
+  transition: all .15s ease;
+}
+.nav button:hover { transform: translateY(-2px); background: var(--rust-soft); color: #fff; }
+.nav button:disabled { opacity: 0.3; cursor: default; transform: none; }
+.page-counter {
+  font-family: 'Caveat', cursive;
+  color: #d4b896;
+  font-size: 1.05rem;
+}
+
+.music-btn {
+  position: fixed;
+  bottom: 22px;
+  left: 22px;
+  font-family: 'Patrick Hand', cursive;
+  background: #fff6ee;
+  border: 2px solid var(--rust);
+  color: var(--rust);
+  padding: 8px 18px;
+  border-radius: 22px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+  z-index: 200;
+  transition: all .15s ease;
+}
+.music-btn:hover {
+  background: var(--rust);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* tap zones */
+.tap-zone {
+  position: absolute; top: 0; bottom: 0; width: 25%;
+  z-index: 6; cursor: pointer;
+}
+.tap-zone.left { left: 0; }
+.tap-zone.right { right: 0; }
+
+/* ===== MOBILE (< 480px) ===== */
+@media (max-width: 480px) {
+  html, body { overflow: auto; }
+  .stage { align-items: flex-start; padding: 16px 0 80px; min-height: 100%; }
+  .book {
+    width: 92vw;
+    height: 88vw;
+    min-height: 420px;
+    max-height: 85vh;
+    border-radius: 2px 8px 8px 2px;
+  }
+  .page-content { padding: 14px 12px; }
+  .spiral { width: 18px; }
+  .spiral-ring { width: 14px; height: 14px; border-width: 3px; }
+  .nav { bottom: -46px; gap: 10px; }
+  .nav button { font-size: 0.82rem; padding: 6px 14px; }
+  .music-btn { font-size: 0.78rem; padding: 6px 14px; bottom: 16px; left: 16px; }
+  .polaroid { padding: 7px 7px 26px; }
+  .polaroid-caption { font-size: 0.78rem; }
+  .month-tag { font-size: 0.82rem; padding: 2px 10px; }
+  .cutout-letter { width: 26px; height: 26px; font-size: 0.9rem; }
+  .sticky-note { font-size: 0.95rem; padding: 9px 8px; }
+}
+
+/* ===== TABLET (481px - 768px) ===== */
+@media (min-width: 481px) and (max-width: 768px) {
+  .stage { align-items: center; padding: 12px 0 70px; min-height: 100%; }
+  .book {
+    width: min(85vw, 420px);
+    height: min(80vh, 580px);
+  }
+  .page-content { padding: 18px 16px; }
+  .spiral { width: 22px; }
+  .spiral-ring { width: 18px; height: 18px; }
+  .nav { bottom: -48px; }
+}
+
+/* ===== LANDSCAPE MOBILE ===== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .stage { padding: 8px 0 60px; }
+  .book { height: 80vh; width: min(60vw, 400px); }
+  .music-btn { bottom: 14px; left: 14px; }
+  .nav { bottom: -42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page { transition: opacity 0.3s ease; }
+  .page.flipped { transform: none; }
+}
+
+/* ===== BOUQUET ANIMATION ===== */
+#bouquetWrap {
+  position: absolute;
+  bottom: -320px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  animation: bouquetRise 2.2s cubic-bezier(.22,.61,.36,1) forwards;
+  animation-delay: 0.4s;
+  filter: drop-shadow(0 8px 24px rgba(196,89,58,0.25));
+}
+@keyframes bouquetRise {
+  0%   { bottom: -320px; opacity: 0; transform: translateX(-50%) rotate(-6deg); }
+  60%  { opacity: 1; }
+  80%  { bottom: 18px; transform: translateX(-50%) rotate(2deg); }
+  90%  { bottom: 10px; transform: translateX(-50%) rotate(-1deg); }
+  100% { bottom: 14px; opacity: 1; transform: translateX(-50%) rotate(0deg); }
+}
+
+/* floating petals from bouquet */
+.petal {
+  position: absolute;
+  font-size: 1.1rem;
+  animation: petalFloat linear infinite;
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes petalFloat {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  100% { transform: translateY(-220px) rotate(360deg) translateX(30px); opacity: 0; }
+}
+
+.bouquet-svg {
+  width: 160px;
+  height: auto;
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+<div class="book-wrap">
+
+  <!-- SPIRAL BINDING -->
+  <div class="spiral">
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+    <div class="spiral-ring"></div>
+  </div>
+
+  <div class="book" id="book">
+
+    <!-- ===== PAGE 1: COVER ===== -->
+    <div class="page current" data-index="0">
+      <div class="cover-bg"></div>
+      <div class="page-content" style="padding-top:28px;">
+
+        <!-- Top right stickers -->
+        <span class="sticker" style="right:22px; top:16px; font-size:1.8rem; transform:rotate(15deg);">🌸</span>
+        <span class="sticker" style="right:50px; top:10px; font-size:1rem; transform:rotate(-8deg);">✦</span>
+        <span class="sticker" style="right:14px; top:52px; font-size:0.9rem; color:var(--sage);">✿</span>
+
+        <!-- Tape on corner -->
+        <div class="tape" style="width:70px; left:50px; top:-5px; transform:rotate(-12deg);"></div>
+
+        <!-- Eyebrow -->
+        <div style="font-family:'Patrick Hand',cursive; font-size:0.68rem; letter-spacing:3px; text-transform:uppercase; color:var(--rust); opacity:0.75; margin-bottom:4px;">Dari sekian banyak kebetulan, kamu favoritku. ✧</div>
+
+        <!-- Cutout title letters -->
+        <div class="cutout-title" style="margin:10px 0 8px;">
+          <span class="cutout-letter" style="background:#f2c4a0; color:#6a3020; transform:rotate(-3deg);">S</span>
+          <span class="cutout-letter" style="background:#d4e4c8; color:#3a6030; transform:rotate(2deg);">C</span>
+          <span class="cutout-letter" style="background:#b8d0e0; color:#2a4860; transform:rotate(-1deg);">R</span>
+          <span class="cutout-letter" style="background:#f0d4b8; color:#704020; transform:rotate(3deg);">A</span>
+          <span class="cutout-letter" style="background:#e0c8e0; color:#503060; transform:rotate(-2deg);">P</span>
+          <span class="cutout-letter" style="background:#f8e0a0; color:#704800; transform:rotate(1deg);">B</span>
+          <span class="cutout-letter" style="background:#ffc8c0; color:#802020; transform:rotate(-3deg);">O</span>
+          <span class="cutout-letter" style="background:#d0e8d0; color:#205020; transform:rotate(2deg);">O</span>
+          <span class="cutout-letter" style="background:#f0d4b8; color:#704020; transform:rotate(-1deg);">K</span>
+        </div>
+
+        <div style="font-family:'Playfair Display', serif; font-size:2.8rem; font-weight:700; color:var(--ink); line-height:1; margin:6px 0 4px; font-style:italic;">4 Bulan<br><span style="font-size:2rem; color:var(--rust);">Kita</span></div>
+
+        <div class="doodle-divider">· · · ♡ · · ·</div>
+
+        <!-- Main polaroid -->
+        <div class="polaroid" style="transform: rotate(-1.5deg); width:220px; margin: 8px auto;">
+          <div class="polaroid-img">
+  <img src="foto1.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div class="polaroid-caption">Fadhil & Bitha 🤍</div>
+          <!-- tape on polaroid -->
+          <div class="tape" style="width:55px; top:-11px; left:50%; transform:translateX(-50%) rotate(1deg); background:var(--tape-pink);"></div>
+        </div>
+
+        <!-- Bottom details -->
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:6px;">
+          <div style="font-family:'Caveat',cursive; font-size:1.1rem; color:var(--ink); opacity:0.7;">16 · Februari · 2026</div>
+          <span class="sticker" style="position:relative; font-size:1.6rem;">💌</span>
+        </div>
+
+        <!-- bottom stickers -->
+        <span class="sticker" style="left:12px; bottom:18px; font-size:1.4rem; transform:rotate(-10deg);">🌿</span>
+        <span class="sticker" style="left:42px; bottom:10px; font-size:0.9rem; transform:rotate(5deg);">✦</span>
+
+        <!-- stamp -->
+        <div class="stamp" style="right:14px; bottom:24px; color:var(--rust); transform:rotate(6deg);">
+          <div class="stamp-inner">LOVE<br>❤<br>2024</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 2: OPENING ===== -->
+    <div class="page" data-index="1">
+      <div class="page-content">
+
+        <!-- Torn paper piece -->
+        <div style="position:absolute; top:0; right:0; width:130px; height:90px; background:#e8f0e0; clip-path:polygon(0 0,100% 0,100% 100%,15% 85%); opacity:0.7;"></div>
+
+        <div class="tape" style="width:60px; left:30px; top:-8px; transform:rotate(8deg);"></div>
+        <span class="sticker" style="right:18px; top:16px; font-size:2rem; transform:rotate(20deg);">🌼</span>
+
+        <div style="font-family:'Patrick Hand',cursive; font-size:0.68rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--sage); margin-bottom:8px; margin-top:10px;">Halaman Pertama ✿</div>
+        <div style="font-family:'Playfair Display',serif; font-size:2rem; font-weight:700; color:var(--ink); margin-bottom:12px; font-style:italic;">Untuk Kamu</div>
+
+        <!-- Letter area -->
+        <div style="background:rgba(255,255,255,0.6); border-left:3px solid var(--rust-soft); padding:14px 14px; border-radius:0 8px 8px 0; margin-bottom:12px;">
+          <div style="font-family:'Caveat',cursive; font-size:1.25rem; line-height:1.65; color:var(--ink);">
+            Hari ini sudah 4 bulan ya kita jalan bareng. Rasanya masih kemarin kita masih diem dieman kalau ketemu. Aku bikin ini buat ngumpulin sedikit kenangan kita selama ini —
+          </div>
+        </div>
+
+        <div style="font-family:'Caveat',cursive; font-size:1.1rem; line-height:1.5; color:var(--ink); margin-bottom:auto;">
+          sambil mikir, ternyata banyak juga ya hal kecil yang bikin aku makin sayang kamu. 🤍
+        </div>
+
+        <!-- bottom decoration -->
+        <div style="margin-top:auto; padding-top:14px; display:flex; justify-content:space-between; align-items:flex-end;">
+          <div style="font-family:'Caveat',cursive; font-size:1.3rem; color:var(--rust);">selamat membaca, sayang ~</div>
+          <span style="font-size:1.8rem;">🎀</span>
+        </div>
+
+        <span class="sticker" style="left:14px; bottom:16px; font-size:1.2rem; transform:rotate(-8deg); opacity:0.6;">✦</span>
+        <span class="sticker" style="left:38px; bottom:10px; font-size:0.9rem; transform:rotate(5deg); opacity:0.5;">✿</span>
+
+        <!-- small polaroid -->
+        <div class="polaroid" style="position:absolute; right:14px; bottom:50px; width:90px; transform:rotate(4deg); box-shadow:0 5px 15px rgba(0,0,0,0.18);">
+          <div class="polaroid-img" style="font-size:0.65rem;">
+  <img src="foto2.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div class="polaroid-caption" style="font-size:0.7rem;">kita 🤍</div>
+          <div class="tape" style="width:38px; top:-9px; left:50%; transform:translateX(-50%) rotate(-2deg); background:var(--tape-blue); height:18px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 3: BULAN 1 ===== -->
+    <div class="page" data-index="2">
+      <div class="page-content">
+        <!-- background wash -->
+        <div style="position:absolute; top:0; left:0; right:0; height:200px; background:linear-gradient(180deg,rgba(200,212,192,0.3),transparent); pointer-events:none;"></div>
+
+        <div class="tape" style="width:80px; right:30px; top:-6px; transform:rotate(-5deg); background:var(--tape-pink);"></div>
+        <span class="sticker" style="right:16px; top:18px; font-size:1.6rem; transform:rotate(12deg);">🌷</span>
+
+        <div style="margin-top:8px;">
+          <div class="month-tag">Bulan ke-1</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:var(--ink); margin-top:4px; font-style:italic;">Awal Mula</div>
+        </div>
+
+        <!-- Photo collage -->
+        <div style="position:relative; margin: 12px 0;">
+          <div class="polaroid" style="transform:rotate(-2.5deg); width:200px; margin:0 auto;">
+            <div class="polaroid-img">
+  <img src="foto3.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption">awal kita 🌸</div>
+            <div class="tape" style="width:58px; top:-10px; left:50%; transform:translateX(-50%) rotate(1deg);"></div>
+          </div>
+          <!-- small overlay photo -->
+          <div class="polaroid" style="position:absolute; right:4px; top:20px; width:110px; transform:rotate(5deg); box-shadow:0 6px 18px rgba(0,0,0,0.2);">
+            <div class="polaroid-img" style="font-size:0.68rem;">
+  <img src="foto4.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption" style="font-size:0.72rem;">😊</div>
+            <div class="tape" style="width:38px; top:-9px; left:50%; transform:translateX(-50%) rotate(-3deg); background:var(--tape-blue); height:18px;"></div>
+          </div>
+        </div>
+
+        <!-- sticker elements -->
+        <span class="sticker" style="left:10px; top:160px; font-size:1.4rem; transform:rotate(-10deg);">🌿</span>
+        <span class="sticker" style="left:8px; top:195px; font-size:0.85rem; color:var(--rust);">✦</span>
+
+        <div style="background:rgba(255,255,255,0.55); padding:10px 12px; border-radius:8px; margin-top:8px; border-left:3px solid var(--rust-soft);">
+          <div style="font-family:'Caveat',cursive; font-size:1.15rem; line-height:1.55; color:var(--ink);">
+            Aku inget banget dulu kita suka malu malu kalau ketemu, bahkan sampai ngga ada interaksi satu sama lain wkwk
+          </div>
+        </div>
+
+        <!-- stamp -->
+        <div class="stamp" style="position:absolute; left:12px; bottom:20px; color:var(--sage); transform:rotate(-6deg);">
+          <div class="stamp-inner">MONTH<br>01</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 4: BULAN 2 ===== -->
+    <div class="page" data-index="3">
+      <div class="page-content">
+        <div style="position:absolute; bottom:0; right:0; width:140px; height:120px; background:rgba(232,168,150,0.2); border-radius:100% 0 0 0;"></div>
+
+        <div class="tape" style="width:65px; left:25px; top:-7px; transform:rotate(6deg); background:var(--tape-blue);"></div>
+        <span class="sticker" style="right:20px; top:14px; font-size:1.8rem; transform:rotate(-8deg);">🌻</span>
+
+        <div style="margin-top:8px;">
+          <div class="month-tag" style="transform:rotate(2deg);">Bulan ke-2</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:var(--ink); margin-top:4px; font-style:italic;">Makin Dekat</div>
+        </div>
+
+        <!-- Two photos side by side -->
+        <div style="display:flex; gap:10px; margin:12px 0; position:relative;">
+          <div class="polaroid" style="transform:rotate(-3deg); flex:1.2;">
+            <div class="polaroid-img" style="font-size:0.72rem;">
+  <img src="foto5.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption">bareng 💛</div>
+            <div class="tape" style="width:48px; top:-10px; left:50%; transform:translateX(-50%) rotate(-2deg); background:var(--tape-pink);"></div>
+          </div>
+          <div class="polaroid" style="transform:rotate(3.5deg); flex:1;">
+            <div class="polaroid-img" style="font-size:0.72rem;">
+  <img src="foto6.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption">hehe 😊</div>
+            <div class="tape" style="width:48px; top:-10px; left:50%; transform:translateX(-50%) rotate(2deg);"></div>
+          </div>
+        </div>
+
+        <!-- Torn sticky note -->
+        <div style="background:#fef0e0; padding:12px 14px; box-shadow:0 4px 12px rgba(0,0,0,0.12); transform:rotate(-0.8deg); border-radius:2px; position:relative; margin-top:4px;">
+          <div style="font-family:'Caveat',cursive; font-size:1.15rem; line-height:1.5; color:var(--ink);">
+            Waktu awal awal pacaran kita masih deket banget ya, perhatian kamu juga masih besar ke aku. Bahkan kamu selalu interaksi duluan ketimbang aku
+          </div>
+          <span class="sticker" style="position:relative; font-size:1rem; float:right;">🎀</span>
+        </div>
+
+        <span class="sticker" style="left:12px; bottom:20px; font-size:1.3rem; transform:rotate(10deg);">🌿</span>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 5: BULAN 3 ===== -->
+    <div class="page" data-index="4">
+      <div class="page-content">
+        <div style="position:absolute; top:0; right:0; width:100px; height:80px; background:rgba(122,158,126,0.2); clip-path:polygon(0 0,100% 0,100% 100%); pointer-events:none;"></div>
+
+        <div class="tape" style="width:72px; right:40px; top:-6px; transform:rotate(-8deg);"></div>
+        <span class="sticker" style="left:16px; top:14px; font-size:1.7rem; transform:rotate(-12deg);">🌹</span>
+
+        <div style="margin-top:8px; padding-left:30px;">
+          <div class="month-tag" style="background:var(--sage);">Bulan ke-3</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:var(--ink); margin-top:4px; font-style:italic;">Melewati Hari-hari</div>
+        </div>
+
+        <!-- Large main photo -->
+        <div class="polaroid" style="transform:rotate(1.2deg); width:240px; margin:10px auto;">
+          <div class="polaroid-img">
+  <img src="foto7.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+          <div class="polaroid-caption">bulan ketiga 🌿</div>
+          <div class="tape" style="width:60px; top:-10px; left:50%; transform:translateX(-50%) rotate(-1deg); background:var(--tape-blue);"></div>
+        </div>
+
+        <div style="display:flex; gap:10px; align-items:flex-start; margin-top:10px;">
+          <div style="background:rgba(255,255,255,0.6); padding:10px 12px; border-radius:8px; flex:1; border-left:3px solid var(--sage-soft);">
+            <div style="font-family:'Caveat',cursive; font-size:1.1rem; line-height:1.5; color:var(--ink);">
+              Yaa mungkin 3 bulan ini cukup berat, walau masih hitungan bulan diantara kita masih banyak konflik konflik kecil yang bikin kita sedih, tetapi aku seneng kita bisa lewatin itu semua bareng dan sama sama perbaiki diri.
+            </div>
+          </div>
+          <div style="flex-shrink:0; font-size:1.6rem; transform:rotate(8deg);">🌱</div>
+        </div>
+
+        <!-- Doodle element -->
+        <div class="doodle-divider" style="margin-top:10px; font-size:0.8rem; letter-spacing:6px;">✦ ✦ ✦</div>
+
+        <div class="stamp" style="position:absolute; right:16px; bottom:18px; color:var(--sage); transform:rotate(5deg);">
+          <div class="stamp-inner">MONTH<br>03</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 6: BULAN 4 ===== -->
+    <div class="page" data-index="5">
+      <div class="page-content">
+        <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 80% 80%, rgba(232,168,150,0.25), transparent 60%); pointer-events:none;"></div>
+
+        <div class="tape" style="width:78px; left:20px; top:-6px; transform:rotate(10deg); background:var(--tape-pink);"></div>
+        <span class="sticker" style="right:18px; top:12px; font-size:2rem; transform:rotate(10deg);">🌸</span>
+        <span class="sticker" style="right:48px; top:44px; font-size:1rem; transform:rotate(-5deg);">✦</span>
+
+        <div style="margin-top:8px;">
+          <div class="month-tag">Bulan ke-4</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.9rem; font-weight:700; color:var(--ink); margin-top:4px; font-style:italic;">Hari Ini 💛</div>
+        </div>
+
+        <!-- Photo collage 3-piece -->
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; grid-template-rows:auto auto; gap:8px; margin:10px 0;">
+          <div class="polaroid" style="grid-row:1/3; transform:rotate(-2deg);">
+            <div class="polaroid-img" style="aspect-ratio:3/4;">
+  <img src="foto8.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption">4 bulan! 🎉</div>
+            <div class="tape" style="width:52px; top:-10px; left:50%; transform:translateX(-50%) rotate(1deg);"></div>
+          </div>
+          <div class="polaroid" style="transform:rotate(3deg);">
+            <div class="polaroid-img" style="font-size:0.68rem;">
+  <img src="foto9.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption" style="font-size:0.72rem;">bersama 🌷</div>
+            <div class="tape" style="width:38px; top:-8px; left:50%; transform:translateX(-50%); background:var(--tape-blue); height:16px;"></div>
+          </div>
+          <div class="polaroid" style="transform:rotate(-1.5deg);">
+            <div class="polaroid-img" style="font-size:0.68rem;">
+  <img src="foto10.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+            <div class="polaroid-caption" style="font-size:0.72rem;">bahagia 😊</div>
+            <div class="tape" style="width:38px; top:-8px; left:50%; transform:translateX(-50%); background:var(--tape-pink); height:16px;"></div>
+          </div>
+        </div>
+
+        <div style="font-family:'Caveat',cursive; font-size:1.1rem; line-height:1.5; color:var(--ink); background:rgba(255,255,255,0.55); padding:10px 12px; border-radius:8px; border-left:3px solid var(--rust-soft);">
+          16 Juni 2026 hari ini kita udah 4 bulan, rasanya masih cepet banget ya. Aku seneng banget bisa lewatin 4 bulan ini bareng kamu, banyak banget kenangan yang kita buat selama ini, dan aku harap kita bisa buat lebih banyak kenangan lagi ke depannya!
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 7: HAL KECIL ===== -->
+    <div class="page" data-index="6">
+      <div class="page-content">
+        <div class="tape" style="width:62px; left:50%; top:-7px; transform:translateX(-50%) rotate(-2deg); background:var(--tape-pink);"></div>
+        <span class="sticker" style="right:14px; top:14px; font-size:1.6rem; transform:rotate(8deg);">🌼</span>
+
+        <div style="margin-top:10px; text-align:center; margin-bottom:10px;">
+          <div style="font-family:'Patrick Hand',cursive; font-size:0.68rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--rust); opacity:0.75;">Catatan Kecil ✦</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--ink); font-style:italic;">Hal-hal yang Aku Suka<br>dari Kamu</div>
+        </div>
+
+        <div class="doodle-divider">· · ♡ · ·</div>
+
+        <!-- Sticky notes grid -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+          <div class="sticky-note" style="background:#fef9c3; transform:rotate(-1.8deg); border-radius:2px;">cara kamu bicara kalau lagi lembut</div>
+          <div class="sticky-note" style="background:#fde8e8; transform:rotate(2.1deg); border-radius:2px;">caramu peduli hal kecil tentang aku</div>
+          <div class="sticky-note" style="background:#d4edda; transform:rotate(-1.2deg); border-radius:2px;">treat kamu ke aku kalau lagi baik</div>
+          <div class="sticky-note" style="background:#d1ecf1; transform:rotate(1.9deg); border-radius:2px; grid-column:1/3; text-align:center;">sebenarnya masih banyak alasan lain yang aku suka tetapi cukup aku yang tau hehe</div>
+        </div>
+
+        <span class="sticker" style="left:10px; bottom:16px; font-size:1.3rem; transform:rotate(-12deg);">🌿</span>
+        <span class="sticker" style="right:12px; bottom:12px; font-size:1.1rem; transform:rotate(8deg);">🎀</span>
+      </div>
+    </div>
+
+    
+    <!-- ===== PAGE 9: QUIZ ===== -->
+    <div class="page" data-index="8">
+      <div class="page-content">
+        <div class="tape" style="width:68px; left:50%; top:-6px; transform:translateX(-50%) rotate(3deg);"></div>
+        <span class="sticker" style="right:14px; top:14px; font-size:1.5rem; transform:rotate(-6deg);">🎯</span>
+
+        <div style="margin-top:12px; margin-bottom:12px;">
+          <div style="font-family:'Patrick Hand',cursive; font-size:0.68rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--rust); opacity:0.75;">Kuis Kecil ✦</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--ink); font-style:italic;">Seberapa<br>Inget Kamu?</div>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.65); padding:12px 14px; border-radius:10px; margin-bottom:10px; transform:rotate(-0.5deg);">
+          <div style="font-family:'Patrick Hand',cursive; font-size:1.05rem; color:var(--ink); margin-bottom:8px;">💬 Warna kesukaan aku!</div>
+          <div id="quizOpts">
+            <button class="quiz-opt" data-correct="false">Hitam</button>
+            <button class="quiz-opt" data-correct="true">Biru</button>
+            <button class="quiz-opt" data-correct="false"> Merah</button>
+          </div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+
+        <span class="sticker" style="left:10px; bottom:18px; font-size:1.4rem; transform:rotate(-10deg);">🌿</span>
+        <span class="sticker" style="right:10px; bottom:14px; font-size:1.1rem; transform:rotate(8deg);">✦</span>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 10: SURAT ===== -->
+    <div class="page" data-index="9">
+      <div class="page-content">
+        <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 20% 80%, rgba(200,212,192,0.2), transparent 50%); pointer-events:none;"></div>
+
+        <div class="tape" style="width:62px; left:20px; top:-7px; transform:rotate(8deg); background:var(--tape-pink);"></div>
+        <span class="sticker" style="right:16px; top:14px; font-size:1.6rem; transform:rotate(-8deg);">💌</span>
+
+        <div style="margin-top:12px; margin-bottom:8px;">
+          <div style="font-family:'Patrick Hand',cursive; font-size:0.68rem; letter-spacing:2.5px; text-transform:uppercase; color:var(--rust); opacity:0.75;">Surat Terakhir ♡</div>
+          <div style="font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:700; color:var(--ink); font-style:italic;">Untuk 4 Bulan<br>ke Depan</div>
+        </div>
+
+        <div class="doodle-divider" style="font-size:0.75rem; margin-bottom:8px;">· · · ♡ · · ·</div>
+
+        <!-- Letter paper -->
+        <div style="background:rgba(255,255,255,0.7); border:1px solid rgba(200,160,120,0.3); border-radius:8px; padding:14px 16px; position:relative; overflow:hidden;">
+          <!-- lined paper effect -->
+          <div style="position:absolute; inset:0; background:repeating-linear-gradient(transparent, transparent 27px, rgba(200,160,120,0.2) 27px, rgba(200,160,120,0.2) 28px); border-radius:8px; pointer-events:none;"></div>
+
+          <div class="letter-text">
+            Untuk keadepannya aku berharap kita bisa lebih baik lagi, kita bisa sama sama saling mengerti satu sama lain, kita kurangin berantem kecilnya, kita bisa buat kenangan yang lebih banyak lagi, dan aku harap kita bisa terus bareng sampai kapanpun. Aku sayang kamu bbeyy
+          </div>
+        </div>
+
+        <div style="margin-top:12px; text-align:right; font-family:'Caveat',cursive; font-size:1.5rem; color:var(--rust);">— Fadhil 🌸</div>
+
+        <span class="sticker" style="left:12px; bottom:14px; font-size:1.3rem; transform:rotate(-12deg);">🌿</span>
+      </div>
+    </div>
+
+    <!-- ===== PAGE 11: FINAL ===== -->
+    <div class="page" data-index="10">
+      <div class="page-content" style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:hidden;">
+
+        <!-- Confetti container -->
+        <div id="confettiContainer" style="position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1;"></div>
+
+        <!-- Decorative stickers -->
+        <span class="sticker" style="left:14px; top:22px; font-size:1.6rem; transform:rotate(-15deg);">🌸</span>
+        <span class="sticker" style="right:14px; top:18px; font-size:1.5rem; transform:rotate(10deg);">🌼</span>
+        <span class="sticker" style="left:18px; top:55px; font-size:1rem; transform:rotate(8deg); opacity:0.7;">✦</span>
+        <span class="sticker" style="right:18px; top:52px; font-size:0.9rem; transform:rotate(-5deg); opacity:0.6;">✿</span>
+
+        <!-- Tape -->
+        <div class="tape" style="width:60px; left:50%; top:-7px; transform:translateX(-50%) rotate(-3deg);"></div>
+
+        <!-- Main content — sits in upper portion -->
+        <div style="z-index:2; position:relative; padding-bottom: 180px; width:100%;">
+
+          <!-- Cutout title -->
+          <div class="cutout-title" style="justify-content:center; margin-bottom:10px;">
+            <span class="cutout-letter" style="background:#f2c4a0; color:#6a3020; width:36px; height:36px; font-size:1.2rem; transform:rotate(-3deg);">T</span>
+            <span class="cutout-letter" style="background:#d4e4c8; color:#3a6030; width:36px; height:36px; font-size:1.2rem; transform:rotate(2deg);">O</span>
+            &nbsp;
+            <span class="cutout-letter" style="background:#b8d0e0; color:#2a4860; width:36px; height:36px; font-size:1.2rem; transform:rotate(-1deg);">B</span>
+            <span class="cutout-letter" style="background:#f0d4b8; color:#704020; width:36px; height:36px; font-size:1.2rem; transform:rotate(3deg);">E</span>
+          </div>
+
+          <div style="font-family:'Playfair Display',serif; font-size:2.6rem; font-weight:700; color:var(--ink); line-height:0.95; margin-bottom:6px; font-style:italic;">
+            Continued<span style="color:var(--rust);">...</span>
+          </div>
+
+          <div class="doodle-divider" style="margin:8px 0; font-size:0.85rem;">· · ♡ · ·</div>
+
+          <div style="font-family:'Caveat',cursive; font-size:1.1rem; color:var(--ink); line-height:1.5; max-width:260px; margin:0 auto 10px;">
+            Terima kasih untuk 4 bulan ini.<br>
+            Semoga masih banyak<br>bulan-bulan lagi bersama kamu 🌸
+          </div>
+
+          <!-- Small polaroid -->
+          <div class="polaroid" style="transform:rotate(-2deg); width:120px; margin:0 auto;">
+            <div class="polaroid-img">
+              <img src="foto11.jpg" style="width:100%;height:100%;object-fit:cover;">
+            </div>
+            <div class="polaroid-caption" style="font-size:0.78rem;">kita 💛</div>
+            <div class="tape" style="width:40px; top:-9px; left:50%; transform:translateX(-50%) rotate(1deg); background:var(--tape-pink);"></div>
+          </div>
+        </div>
+
+        <!-- BOUQUET — rises from bottom, sits in front of page but behind text -->
+        <div id="bouquetWrap">
+          <svg class="bouquet-svg" viewBox="0 0 160 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Stem / wrap -->
+            <rect x="68" y="140" width="24" height="70" rx="6" fill="#8B6914" opacity="0.85"/>
+            <rect x="72" y="140" width="16" height="70" rx="4" fill="#A0791A" opacity="0.6"/>
+            <!-- Wrap ribbon -->
+            <ellipse cx="80" cy="148" rx="22" ry="10" fill="#f9d5d3" opacity="0.9"/>
+            <ellipse cx="80" cy="148" rx="16" ry="7" fill="#f4b8b5" opacity="0.85"/>
+            <!-- Leaves -->
+            <ellipse cx="55" cy="145" rx="18" ry="8" fill="#5a9a5a" transform="rotate(-30 55 145)"/>
+            <ellipse cx="105" cy="145" rx="18" ry="8" fill="#4a8a4a" transform="rotate(30 105 145)"/>
+            <ellipse cx="45" cy="130" rx="14" ry="6" fill="#6aaa6a" transform="rotate(-45 45 130)"/>
+            <ellipse cx="115" cy="130" rx="14" ry="6" fill="#5a9a5a" transform="rotate(45 115 130)"/>
+            <!-- Back flowers -->
+            <circle cx="40" cy="100" r="22" fill="#f4a0c0" opacity="0.7"/>
+            <circle cx="120" cy="95" r="20" fill="#c8a0e0" opacity="0.7"/>
+            <circle cx="80" cy="85" r="25" fill="#f9c0a0" opacity="0.75"/>
+            <!-- Flower petals - left -->
+            <circle cx="40" cy="100" r="10" fill="#f9c0d0"/>
+            <circle cx="25" cy="95" r="9" fill="#f9b0c8"/>
+            <circle cx="28" cy="110" r="9" fill="#f9c0d0"/>
+            <circle cx="52" cy="112" r="9" fill="#f4a8c4"/>
+            <circle cx="55" cy="97" r="9" fill="#f9b0c8"/>
+            <circle cx="40" cy="100" r="7" fill="#fff0f4"/>
+            <!-- Flower petals - right -->
+            <circle cx="120" cy="95" r="9" fill="#d8b0f0"/>
+            <circle cx="105" cy="90" r="8" fill="#e0b8f8"/>
+            <circle cx="107" cy="105" r="8" fill="#d8b0f0"/>
+            <circle cx="133" cy="105" r="8" fill="#d0a8e8"/>
+            <circle cx="135" cy="90" r="8" fill="#e0b8f8"/>
+            <circle cx="120" cy="95" r="6" fill="#f8f0ff"/>
+            <!-- Center big flower -->
+            <circle cx="80" cy="85" r="12" fill="#ffb8b0"/>
+            <circle cx="65" cy="78" r="11" fill="#ffc0a8"/>
+            <circle cx="65" cy="95" r="11" fill="#ffb8b0"/>
+            <circle cx="95" cy="78" r="11" fill="#ffb0a0"/>
+            <circle cx="95" cy="95" r="11" fill="#ffc0a8"/>
+            <circle cx="80" cy="68" r="11" fill="#ffb8b0"/>
+            <circle cx="80" cy="105" r="11" fill="#ffc0b0"/>
+            <circle cx="80" cy="85" r="9" fill="#fff8f0"/>
+            <!-- Small accent flowers -->
+            <circle cx="58" cy="65" r="12" fill="#ffe0a0" opacity="0.9"/>
+            <circle cx="58" cy="65" r="6" fill="#fff8e0"/>
+            <circle cx="102" cy="68" r="11" fill="#a0d8b0" opacity="0.9"/>
+            <circle cx="102" cy="68" r="5" fill="#e0fff0"/>
+            <circle cx="80" cy="55" r="10" fill="#f0b0d0" opacity="0.85"/>
+            <circle cx="80" cy="55" r="5" fill="#fff0f8"/>
+            <!-- Tiny dots accent -->
+            <circle cx="48" cy="75" r="4" fill="#ffb8e0" opacity="0.8"/>
+            <circle cx="112" cy="78" r="4" fill="#b8d8ff" opacity="0.8"/>
+            <circle cx="70" cy="50" r="3" fill="#ffe0b0" opacity="0.7"/>
+            <circle cx="92" cy="52" r="3" fill="#d0f0d0" opacity="0.7"/>
+          </svg>
+          <!-- Floating petals around bouquet -->
+          <span class="petal" style="left:10px; animation-duration:3s; animation-delay:1s;">🌸</span>
+          <span class="petal" style="left:120px; animation-duration:3.5s; animation-delay:1.4s;">🌼</span>
+          <span class="petal" style="left:60px; animation-duration:2.8s; animation-delay:1.8s;">✿</span>
+          <span class="petal" style="left:30px; animation-duration:4s; animation-delay:2.2s;">🌷</span>
+          <span class="petal" style="left:100px; animation-duration:3.2s; animation-delay:2.6s;">🌸</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div class="nav">
+      <button id="prevBtn">‹ Sebelumnya</button>
+      <span class="page-counter" id="pageCounter">1 / 11</span>
+      <button id="nextBtn">Berikutnya ›</button>
+    </div>
+
+    <!-- TAP ZONES -->
+    <div class="tap-zone left" id="tapLeft"></div>
+    <div class="tap-zone right" id="tapRight"></div>
+
+  </div><!-- end book -->
+</div><!-- end book-wrap -->
+</div><!-- end stage -->
+
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<button class="music-btn" id="musicBtn">🎵 Putar Musik</button>
+
+<script>
+const pages = Array.from(document.querySelectorAll('.page'));
+const total = pages.length;
+let current = 0;
+let animating = false;
+
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const counter = document.getElementById('pageCounter');
+
+// Add shadow overlay to every page
+pages.forEach(p => {
+  const shadow = document.createElement('div');
+  shadow.className = 'page-shadow';
+  p.appendChild(shadow);
+});
+
+function getShadow(page) {
+  return page.querySelector('.page-shadow');
+}
+
+/* Instantly set z-stacking without animation */
+function applyStates(idx) {
+  pages.forEach((p, i) => {
+    p.classList.remove('is-past','is-current','is-next','is-next-1','is-flipping');
+    if (i < idx)        p.classList.add('is-past');
+    else if (i === idx) p.classList.add('is-current');
+    else if (i === idx + 1) p.classList.add('is-next-1'); // only immediate next is visible
+    else                p.classList.add('is-next');
+    getShadow(p).style.background = 'none';
+    getShadow(p).style.opacity = '0';
+  });
+  counter.textContent = `${idx + 1} / ${total}`;
+  prevBtn.disabled = idx === 0;
+  nextBtn.disabled = idx === total - 1;
+}
+
+/*
+  Smooth page-turn animation using requestAnimationFrame.
+  dir: +1 = forward (current flips away), -1 = backward (prev un-flips)
+*/
+function flipTo(targetIdx) {
+  if (animating) return;
+  if (targetIdx < 0 || targetIdx >= total) return;
+  animating = true;
+
+  const dir = targetIdx > current ? 1 : -1;
+  const DURATION = 680; // ms
+
+  /* Which page is doing the physical flip */
+  const flippingPage = dir === 1 ? pages[current] : pages[targetIdx];
+
+  /* Set up z-order */
+  pages.forEach((p, i) => {
+    p.classList.remove('is-past','is-current','is-next','is-next-1','is-flipping');
+    if (dir === 1) {
+      if (i < current)        p.classList.add('is-past');
+      else if (i === current) p.classList.add('is-flipping');
+      else if (i === targetIdx) p.classList.add('is-next-1'); // reveal target
+      else                    p.classList.add('is-next');
+    } else {
+      if (i < targetIdx)        p.classList.add('is-past');
+      else if (i === targetIdx) p.classList.add('is-flipping');
+      else if (i === current)   p.classList.add('is-next-1'); // reveal current (going back)
+      else                      p.classList.add('is-next');
+    }
+  });
+
+  /* Start angle & end angle */
+  const startAngle = dir === 1 ? 0 : -180;
+  const endAngle   = dir === 1 ? -180 : 0;
+
+  /* Ease in-out cubic */
+  function easeInOut(t) {
+    return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+  }
+
+  const startTime = performance.now();
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    const rawT = Math.min(elapsed / DURATION, 1);
+    const t = easeInOut(rawT);
+    const angle = startAngle + (endAngle - startAngle) * t;
+
+    flippingPage.style.transform = `rotateY(${angle}deg)`;
+
+    /* Dynamic shadow: strongest at 90° midpoint */
+    const mid = 1 - Math.abs((rawT - 0.5) * 2);   // 0→1→0
+    const shadowAlpha = mid * 0.45;
+
+    if (dir === 1) {
+      /* Page flipping forward: right-to-left shadow */
+      getShadow(flippingPage).style.background =
+        `linear-gradient(to left, rgba(0,0,0,${shadowAlpha * 1.2}), rgba(0,0,0,${shadowAlpha * 0.2}) 60%, transparent)`;
+      getShadow(flippingPage).style.opacity = '1';
+
+      /* Page being revealed below also gets a shadow that fades */
+      if (pages[targetIdx]) {
+        getShadow(pages[targetIdx]).style.background =
+          `linear-gradient(to right, rgba(0,0,0,${shadowAlpha * 0.5}), transparent 55%)`;
+        getShadow(pages[targetIdx]).style.opacity = '1';
+      }
+    } else {
+      /* Page un-flipping (going back) */
+      getShadow(flippingPage).style.background =
+        `linear-gradient(to right, rgba(0,0,0,${shadowAlpha * 1.1}), rgba(0,0,0,${shadowAlpha * 0.15}) 60%, transparent)`;
+      getShadow(flippingPage).style.opacity = '1';
+
+      if (pages[current]) {
+        getShadow(pages[current]).style.background =
+          `linear-gradient(to left, rgba(0,0,0,${shadowAlpha * 0.4}), transparent 55%)`;
+        getShadow(pages[current]).style.opacity = '1';
+      }
+    }
+
+    if (rawT < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      /* Snap to final state */
+      current = targetIdx;
+      flippingPage.style.transform = '';
+      getShadow(flippingPage).style.opacity = '0';
+      if (pages[dir === 1 ? current : current + dir]) {
+        getShadow(pages[dir === 1 ? current : current + 1]).style.opacity = '0';
+      }
+      applyStates(current);
+      animating = false;
+      if (current === total - 1) launchConfetti();
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* Init */
+applyStates(0);
+
+nextBtn.addEventListener('click', () => flipTo(current + 1));
+prevBtn.addEventListener('click', () => flipTo(current - 1));
+document.getElementById('tapRight').addEventListener('click', () => flipTo(current + 1));
+document.getElementById('tapLeft').addEventListener('click', () => flipTo(current - 1));
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') flipTo(current + 1);
+  if (e.key === 'ArrowLeft')  flipTo(current - 1);
+});
+
+// SWIPE
+let touchStartX = 0, touchStartY = 0;
+const book = document.getElementById('book');
+book.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+book.addEventListener('touchend', e => {
+  if (animating) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+    if (dx < 0) flipTo(current + 1);
+    else         flipTo(current - 1);
+  }
+}, { passive: true });
+
+
+
+// QUIZ
+document.querySelectorAll('#quizOpts .quiz-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const correct = btn.dataset.correct === 'true';
+    document.querySelectorAll('#quizOpts .quiz-opt').forEach(b => b.disabled = true);
+    const fb = document.getElementById('quizFeedback');
+    if (correct) {
+      btn.classList.add('correct');
+      fb.textContent = 'Bener! kamu hafal ya hihi 💛';
+    } else {
+      btn.classList.add('wrong');
+      document.querySelector('#quizOpts .quiz-opt[data-correct="true"]').classList.add('correct');
+      fb.textContent = 'Hmm hampir! tapi sayang tetap sayang kamu kok 😄';
+    }
+  });
+});
+
+// MUSIC
+const musicBtn = document.getElementById('musicBtn');
+const audio = document.getElementById('bgMusic');
+let playing = false;
+musicBtn.addEventListener('click', () => {
+  if (!playing) {
+    audio.play().catch(() => { musicBtn.textContent = '⚠️ tambah music.mp3'; });
+    musicBtn.textContent = '🔊 Musik Diputar';
+    playing = true;
+  } else {
+    audio.pause();
+    musicBtn.textContent = '🎵 Putar Musik';
+    playing = false;
+  }
+});
+
+// CONFETTI
+let confettiDone = false;
+function launchConfetti() {
+  if (confettiDone) return;
+  confettiDone = true;
+  const container = document.getElementById('confettiContainer');
+  const shapes = ['🌸', '🌼', '✦', '💛', '🌿', '🎀', '💌'];
+  const colors = ['#f2c4a0', '#d4e4c8', '#fef9c3', '#fde8e8', '#b8d0e0'];
+  for (let i = 0; i < 20; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const isEmoji = Math.random() > 0.5;
+    if (isEmoji) {
+      el.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+      el.style.fontSize = (14 + Math.random() * 12) + 'px';
+    } else {
+      el.style.width = (6 + Math.random() * 8) + 'px';
+      el.style.height = el.style.width;
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    }
+    el.style.left = Math.random() * 100 + '%';
+    el.style.top = '-30px';
+    el.style.animationDuration = (2 + Math.random() * 3) + 's';
+    el.style.animationDelay = (Math.random() * 2) + 's';
+    container.appendChild(el);
+  }
+}
+</script>
+
+
+</body>
+</html>
